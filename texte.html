@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>REX – Coach cash 🔥</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #fff;
+}
+.box {
+    background: #1a1a1a;
+    width: 460px;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(255,0,0,0.25);
+}
+#chat {
+    max-height: 380px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+.msg { margin-bottom: 8px; }
+.rex { color: #ff4d4d; }
+.user { text-align: right; color: #4da6ff; }
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+}
+button {
+    background: #ff4d4d;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+    <div id="chat"></div>
+    <input id="input" placeholder="Balance. Sans filtre." />
+    <button onclick="send()">Envoyer</button>
+</div>
+
+<script>
+let step = 0;
+let data = {};
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+/* ========= UTILS ========= */
+
+function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, m => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[m]));
+}
+
+function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function rex(text) {
+    chat.innerHTML += `<div class="msg rex">🔥 REX : ${escapeHTML(text)}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function user(text) {
+    chat.innerHTML += `<div class="msg user">${escapeHTML(text)}</div>`;
+}
+
+/* ========= PHRASES ========= */
+
+const intro = [
+    "On va pas tourner autour du pot.",
+    "Ici, pas de bullshit.",
+    "Je vais pas te dire ce que t’as envie d’entendre.",
+    "Respire. Maintenant dis la vérité."
+];
+
+const askOptions = [
+    "Quelles sont tes options ? Même celles que t’oses pas avouer.",
+    "Dis-moi tout ce que tu envisages. Sans trier.",
+    "Balance les chemins possibles. Tous.",
+    "Qu’est-ce que t’as sur la table, concrètement ?"
+];
+
+const askPriority = [
+    "Maintenant, le fond du fond : tu veux quoi VRAIMENT ?",
+    "Si t’étais seul au monde, tu choisirais quoi ?",
+    "Oublie le regard des autres. C’est quoi ta priorité ?",
+    "Qu’est-ce qui compte plus que le reste ?"
+];
+
+const analysis = [
+    "Je connecte les points…",
+    "Je vois le schéma.",
+    "Ça devient clair.",
+    "Ok. Là on touche le vrai sujet."
+];
+
+const conclusions = [
+    "La vérité est simple.",
+    "Tu le sais déjà, mais tu fuis.",
+    "C’est inconfortable, donc c’est probablement juste.",
+    "Ça va piquer un peu."
+];
+
+const endings = [
+    "Assume-le et avance.",
+    "Soit tu choisis, soit tu subis.",
+    "Décider, c’est renoncer. Et alors ?",
+    "Ta vie commence quand tu tranches."
+];
+
+/* ========= EVENTS ========= */
+
+input.addEventListener("keydown", e => {
+    if (e.key === "Enter") send();
+});
+
+/* ========= START ========= */
+
+rex(pick(intro));
+rex("Dis-moi ton problème. Le vrai.");
+
+/* ========= CORE ========= */
+
+function send() {
+    let text = input.value.trim();
+    if (!text) return;
+
+    user(text);
+    input.value = "";
+    step++;
+
+    if (step === 1) {
+        data.problem = text;
+        rex("Ok.");
+        rex(pick(askOptions));
+    }
+
+    else if (step === 2) {
+        data.options = text
+            .split(/,| ou /i)
+            .map(o => o.trim())
+            .filter(Boolean);
+
+        rex("Je note.");
+        rex(pick(askPriority));
+    }
+
+    else if (step === 3) {
+        data.priority = text.toLowerCase();
+        rex(pick(analysis));
+
+        setTimeout(() => {
+            let weighted =
+                data.options.find(o => o.toLowerCase().includes(data.priority));
+
+            let choice = weighted || pick(data.options);
+
+            rex(pick(conclusions));
+            rex(`Si ce que tu veux vraiment c’est "${data.priority}",`);
+            rex(`alors arrête d’hésiter et choisis 👉 "${choice}"`);
+            rex(pick(endings));
+            rex("Quand t’es prêt, recommence.");
+
+            step = 0;
+            data = {};
+        }, 1200);
+    }
+}
+</script>
+</body>
+</html>
