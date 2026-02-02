@@ -1,0 +1,221 @@
+docs/index.html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>REX – Coach cash 🔥</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+      margin: 0;
+    }
+
+    .box {
+      background: #1a1a1a;
+      width: 460px;
+      max-width: 95%;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(255,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .rex {
+      color: #ff4d4d;
+    }
+
+    .user {
+      text-align: right;
+      color: #4da6ff;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+
+    input {
+      outline: none;
+    }
+
+    button {
+      background: #ff4d4d;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <div id="chat"></div>
+    <input id="input" placeholder="Balance. Sans filtre." autocomplete="off">
+    <button id="sendBtn">Envoyer</button>
+  </div>
+
+<script>
+let step = 0;
+let data = {};
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const button = document.getElementById("sendBtn");
+
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[m]));
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function rex(text) {
+  chat.innerHTML += `<div class="msg rex">🔥 REX : ${escapeHTML(text)}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function userMsg(text) {
+  chat.innerHTML += `<div class="msg user">${escapeHTML(text)}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+const intro = [
+  "On va pas tourner autour du pot.",
+  "Ici, pas de bullshit.",
+  "Je vais pas te dire ce que t’as envie d’entendre.",
+  "Respire. Maintenant dis la vérité."
+];
+
+const askOptions = [
+  "Quelles sont tes options ? Même celles que t’oses pas avouer.",
+  "Balance tous les chemins possibles.",
+  "Dis-moi tout ce que tu envisages. Sans trier.",
+  "Qu’est-ce que t’as sur la table, concrètement ?"
+];
+
+const askPriority = [
+  "Maintenant le vrai fond : tu veux quoi VRAIMENT ?",
+  "Si personne te jugeait, tu choisirais quoi ?",
+  "Oublie le regard des autres. Ta priorité ?",
+  "Qu’est-ce qui compte plus que le reste ?"
+];
+
+const analysis = [
+  "Je connecte les points…",
+  "Je vois le schéma.",
+  "Ça devient clair.",
+  "Ok. Là on touche le vrai sujet."
+];
+
+const conclusions = [
+  "La vérité est simple.",
+  "Tu le sais déjà, mais tu fuis.",
+  "C’est inconfortable, donc c’est probablement juste.",
+  "Ça va piquer un peu."
+];
+
+const endings = [
+  "Assume-le et avance.",
+  "Soit tu choisis, soit tu subis.",
+  "Décider, c’est renoncer. Et alors ?",
+  "Ta vie commence quand tu tranches."
+];
+
+function start() {
+  chat.innerHTML = "";
+  step = 0;
+  data = {};
+  rex(pick(intro));
+  rex("Dis-moi ton problème. Le vrai.");
+}
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  userMsg(text);
+  input.value = "";
+
+  if (step === 0) {
+    data.problem = text;
+    rex("Ok.");
+    rex(pick(askOptions));
+    step = 1;
+    return;
+  }
+
+  if (step === 1) {
+    data.options = text.split(/,| ou /i).map(o => o.trim()).filter(Boolean);
+    rex("Je note.");
+    rex(pick(askPriority));
+    step = 2;
+    return;
+  }
+
+  if (step === 2) {
+    data.priority = text.toLowerCase();
+    rex(pick(analysis));
+
+    setTimeout(() => {
+      const weighted = data.options.find(o =>
+        o.toLowerCase().includes(data.priority)
+      );
+
+      const choice = weighted || pick(data.options);
+
+      rex(pick(conclusions));
+      rex(`Si ce que tu veux vraiment, c’est "${data.priority}",`);
+      rex(`alors arrête d’hésiter et choisis 👉 "${choice}"`);
+      rex(pick(endings));
+      rex("Quand t’es prêt, recommence.");
+
+      step = 3;
+    }, 1000);
+
+    return;
+  }
+
+  if (step === 3) {
+    start();
+  }
+}
+
+button.addEventListener("click", send);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") send();
+});
+
+start();
+</script>
+</body>
+</html>
